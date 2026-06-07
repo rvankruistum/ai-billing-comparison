@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Subscription Billing Comparison 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e10;
+    --surface: #16161a;
+    --border: #2a2a30;
+    --border-light: #1e1e24;
+    --text: #e8e8ec;
+    --muted: #7a7a8a;
+    --accent-claude: #c17b3a;
+    --accent-openai: #4a9eff;
+    --accent-copilot: #3dba6f;
+    --accent-warn: #e05a5a;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Fraunces', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    min-height: 100vh;
+    padding: 48px 32px;
+  }
+
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 48px;
+    border-left: 3px solid var(--muted);
+    padding-left: 20px;
+  }
+
+  header h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: 32px;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  header h1 em {
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  header .meta {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  col.feature { width: 180px; }
+  col.vendor  { width: calc((100% - 180px) / 3); }
+
+  thead tr {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+  }
+
+  th {
+    padding: 18px 16px;
+    text-align: left;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  th.feature-col {
+    color: var(--muted);
+  }
+
+  th.vendor-col {
+    color: var(--text);
+  }
+
+  .vendor-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .vendor-name {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .vendor-product {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+  }
+
+  .dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .dot-claude  { background: var(--accent-claude); }
+  .dot-openai  { background: var(--accent-openai); }
+  .dot-copilot { background: var(--accent-copilot); }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.12s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody tr:hover { background: rgba(255,255,255,0.025); }
+
+  tbody tr.section-header td {
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 10px 16px 8px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 14px 16px;
+    vertical-align: top;
+    line-height: 1.55;
+  }
+
+  td.feature-name {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding-right: 8px;
+  }
+
+  td.cell {
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .tag-good    { background: rgba(61, 186, 111, 0.15); color: #3dba6f; border: 1px solid rgba(61,186,111,0.3); }
+  .tag-warn    { background: rgba(224, 90, 90, 0.12);  color: #e07a5a; border: 1px solid rgba(224,90,90,0.25); }
+  .tag-neutral { background: rgba(122,122,138,0.12);   color: #9a9aaa; border: 1px solid rgba(122,122,138,0.25); }
+  .tag-new     { background: rgba(74, 158, 255, 0.12); color: #4a9eff; border: 1px solid rgba(74,158,255,0.25); }
+
+  .sub {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 3px;
+  }
+
+  .highlight-row td {
+    background: rgba(193, 123, 58, 0.04);
+  }
+
+  footer {
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .verdict {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .verdict-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    background: var(--surface);
+  }
+
+  .verdict-card .v-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .verdict-card .v-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .verdict-card .v-body {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .verdict-card.claude-card  { border-color: rgba(193,123,58,0.4); }
+  .verdict-card.openai-card  { border-color: rgba(74,158,255,0.3); }
+  .verdict-card.copilot-card { border-color: rgba(61,186,111,0.3); }
+
+  .v-title.claude  { color: var(--accent-claude); }
+  .v-title.openai  { color: var(--accent-openai); }
+  .v-title.copilot { color: var(--accent-copilot); }
+
+  @media (max-width: 640px) {
+    body { padding: 24px 16px; }
+    .verdict { grid-template-columns: 1fr; }
+    col.feature { width: 120px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <h1>AI Subscription Billing<br><em>Comparison</em> — June 2026</h1>
+    <p class="meta">Anthropic Claude · OpenAI ChatGPT · GitHub Copilot</p>
+  </header>
+
+  <div class="table-wrap">
+    <table>
+      <colgroup>
+        <col class="feature">
+        <col class="vendor">
+        <col class="vendor">
+        <col class="vendor">
+      </colgroup>
+      <thead>
+        <tr>
+          <th class="feature-col"></th>
+          <th class="vendor-col">
+            <div class="vendor-label">
+              <span class="vendor-name"><span class="dot dot-claude"></span>Anthropic</span>
+              <span class="vendor-product">Claude / Claude Code</span>
+            </div>
+          </th>
+          <th class="vendor-col">
+            <div class="vendor-label">
+              <span class="vendor-name"><span class="dot dot-openai"></span>OpenAI</span>
+              <span class="vendor-product">ChatGPT / Codex</span>
+            </div>
+          </th>
+          <th class="vendor-col">
+            <div class="vendor-label">
+              <span class="vendor-name"><span class="dot dot-copilot"></span>GitHub</span>
+              <span class="vendor-product">Copilot</span>
+            </div>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <!-- PRICING -->
+        <tr class="section-header">
+          <td colspan="4">Pricing Tiers</td>
+        </tr>
+        <tr>
+          <td class="feature-name">Base tier</td>
+          <td class="cell">Pro — $20/mo</td>
+          <td class="cell">Plus — $20/mo</td>
+          <td class="cell">Individual — $10/mo</td>
+        </tr>
+        <tr>
+          <td class="feature-name">Mid tier</td>
+          <td class="cell">Max 5x — $100/mo</td>
+          <td class="cell">Pro $100 — $100/mo<span class="sub">Launched Apr 9, 2026</span></td>
+          <td class="cell">Pro+ — $39/mo</td>
+        </tr>
+        <tr>
+          <td class="feature-name">Top tier</td>
+          <td class="cell">Max 20x — $200/mo</td>
+          <td class="cell">Pro $200 — $200/mo<span class="sub">Sora + 1M context</span></td>
+          <td class="cell">Business — $19/user/mo<span class="sub">Enterprise — $39/user/mo</span></td>
+        </tr>
+
+        <!-- BILLING MODEL -->
+        <tr class="section-header">
+          <td colspan="4">Billing Model</td>
+        </tr>
+        <tr class="highlight-row">
+          <td class="feature-name">Model type</td>
+          <td class="cell">
+            <span class="tag tag-good">Split buckets</span>
+            <span class="sub">Interactive flat-rate + autonomous credit pool (from Jun 15)</span>
+          </td>
+          <td class="cell">
+            <span class="tag tag-neutral">Rolling windows</span>
+            <span class="sub">Dynamic caps per model, resets every 3h. Falls back to mini on limit</span>
+          </td>
+          <td class="cell">
+            <span class="tag tag-warn">Token meter</span>
+            <span class="sub">Subscription fee = AI credit budget. Changed Jun 1, 2026</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="feature-name">Interactive use</td>
+          <td class="cell">Rolling window<span class="sub">Shared pool: chat + Claude Code terminal + Cowork</span></td>
+          <td class="cell">Up to 160 msg / 3h on Plus<span class="sub">Degrades to mini, not hard stop</span></td>
+          <td class="cell">Completions unlimited<span class="sub">Everything else draws from credit</span></td>
+        </tr>
+        <tr>
+          <td class="feature-name">Agentic / autonomous</td>
+          <td class="cell">
+            <span class="tag tag-new">From Jun 15</span>
+            <span class="sub">Separate credit pool. Pro: $20, Max 5x: $100, Max 20x: $200</span>
+          </td>
+          <td class="cell">Codex usage separate<span class="sub">Plus/Pro get trial allowance; heavy use billed via API</span></td>
+          <td class="cell">Draws from AI credit<span class="sub">Agentic sessions burn 10–50x vs completions</span></td>
+        </tr>
+        <tr>
+          <td class="feature-name">Credit rollover</td>
+          <td class="cell"><span class="tag tag-warn">No rollover</span></td>
+          <td class="cell"><span class="tag tag-neutral">N/A (windows reset)</span></td>
+          <td class="cell"><span class="tag tag-warn">No rollover</span></td>
+        </tr>
+        <tr>
+          <td class="feature-name">Predictability</td>
+          <td class="cell"><span class="tag tag-good">High</span><span class="sub">Clear two-bucket separation</span></td>
+          <td class="cell"><span class="tag tag-neutral">Medium</span><span class="sub">Dynamic caps; silent model fallback</span></td>
+          <td class="cell"><span class="tag tag-warn">Low</span><span class="sub">Token rates vary by model, context, complexity</span></td>
+        </tr>
+
+        <!-- LIMITS -->
+        <tr class="section-header">
+          <td colspan="4">Usage Limits</td>
+        </tr>
+        <tr>
+          <td class="feature-name">Base plan cap</td>
+          <td class="cell">~10–45 prompts / 5h window<span class="sub">Peak-hour throttling weekdays 5–11 AM PT</span></td>
+          <td class="cell">~160 GPT-5.5 msg / 3h<span class="sub">Then falls back to GPT-5.4 mini</span></td>
+          <td class="cell">$10 AI credit / mo<span class="sub">Completions unmetered</span></td>
+        </tr>
+        <tr>
+          <td class="feature-name">Top plan cap</td>
+          <td class="cell">~900 prompts / 5h window<span class="sub">Max 20x; limits still apply at peak hours</span></td>
+          <td class="cell">20x Plus quotas<span class="sub">250 Deep Research + Sora</span></td>
+          <td class="cell">$39 AI credit / mo (Pro+)<span class="sub">Temp promo: +$70 Enterprise through Aug 2026</span></td>
+        </tr>
+        <tr>
+          <td class="feature-name">Overage option</td>
+          <td class="cell">Extra usage at API rates<span class="sub">Opt-in; stops jobs if disabled and credit exhausted</span></td>
+          <td class="cell">API billing separate<span class="sub">Subscription and API are distinct products</span></td>
+          <td class="cell">Extra credits purchasable<span class="sub">Org-level pooling available</span></td>
+        </tr>
+
+        <!-- TRANSPARENCY -->
+        <tr class="section-header">
+          <td colspan="4">Transparency & Trust</td>
+        </tr>
+        <tr>
+          <td class="feature-name">Limit visibility</td>
+          <td class="cell"><span class="tag tag-good">Good</span><span class="sub">/status in terminal; Settings → Usage dashboard</span></td>
+          <td class="cell"><span class="tag tag-warn">Poor</span><span class="sub">Upload quota not shown; caps undisclosed mid-session</span></td>
+          <td class="cell"><span class="tag tag-neutral">Improving</span><span class="sub">Credit dashboard added post-backlash</span></td>
+        </tr>
+        <tr>
+          <td class="feature-name">Framing of change</td>
+          <td class="cell">"End of structural subsidy for automation"<span class="sub">Interactive use preserved</span></td>
+          <td class="cell">"Unlimited electricity" analogy floated<span class="sub">Signals more segmentation ahead</span></td>
+          <td class="cell">Subscription fee → token budget<span class="sub">Triggered major backlash on Jun 1</span></td>
+        </tr>
+        <tr>
+          <td class="feature-name">IPO pressure</td>
+          <td class="cell">Filed confidentially Jun 2026</td>
+          <td class="cell">Targeting Sep 2026</td>
+          <td class="cell">Part of Microsoft — no IPO pressure<span class="sub">But margin pressure from MSFT still real</span></td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <div class="verdict">
+    <div class="verdict-card claude-card">
+      <div class="v-label">Verdict</div>
+      <div class="v-title claude">Anthropic</div>
+      <div class="v-body">Cleanest model of the three. Clear separation between interactive and autonomous use. The subscription case holds for daily users even without touching the agent credit. Pending IPO may drive price hikes post-listing.</div>
+    </div>
+    <div class="verdict-card openai-card">
+      <div class="v-label">Verdict</div>
+      <div class="v-title openai">OpenAI</div>
+      <div class="v-body">Silent model fallbacks make limits less viscerally painful but harder to reason about. Seven tiers including two both named "Pro" is confusing. Direction of travel — more segmentation, less generosity — is explicit.</div>
+    </div>
+    <div class="verdict-card copilot-card">
+      <div class="v-label">Verdict</div>
+      <div class="v-title copilot">GitHub Copilot</div>
+      <div class="v-body">Worst execution of the three. Subscription fee now equals token budget for non-completion use. Agentic sessions can drain a month's credit in hours. Temporary promo credits through Aug 2026 mask the real economics until September.</div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Data as of June 2026. Prices USD.</span>
+    <span>Sources: Anthropic, OpenAI, GitHub official docs + release notes</span>
+  </footer>
+
+</div>
+</body>
+</html>
